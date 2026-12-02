@@ -15,8 +15,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/mert-turkoglu/lumela/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tw4/lumela?display_name=tag&sort=semver&color=db2777"></a>
-  <a href="https://github.com/mert-turkoglu/lumela/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/tw4/lumela/total?color=db2777"></a>
+  <a href="https://github.com/mert-turkoglu/lumela/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/mert-turkoglu/lumela?display_name=tag&sort=semver&color=db2777"></a>
+  <a href="https://github.com/mert-turkoglu/lumela/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/mert-turkoglu/lumela/total?color=db2777"></a>
   <a href="https://github.com/mert-turkoglu/lumela/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mert-turkoglu/lumela/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
   <img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-555">

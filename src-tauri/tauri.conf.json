@@ -73,7 +73,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IERFMjczNEM2MkFBRDcwOUUKUldTZWNLMHF4alFuM2dMWEYwYXFjRVRHbjJ2QzhLRXRRWWFpMzBycUQ4dzBEYzJEUlJaai9rN3QK",
       "endpoints": [
-        "https://github.com/tw4/lumela/releases/latest/download/latest.json"
+        "https://github.com/mert-turkoglu/lumela/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

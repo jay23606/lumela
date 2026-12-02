@@ -137,8 +137,8 @@ jobs:
       - name: Install (Homebrew cask)
         if: matrix.method == 'homebrew'
         run: |
-          brew trust tw4/tap || true
-          brew install --cask tw4/tap/lumela
+          brew trust mert-turkoglu/tap || true
+          brew install --cask mert-turkoglu/tap/lumela
           echo "--- quarantine attribute after install (expected: none)"
           xattr -l /Applications/Lumela.app | grep -c quarantine || true
 

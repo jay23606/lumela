@@ -4,7 +4,7 @@ Manifests for package managers. Each one points at the installers on the GitHub 
 
 | Manager | File | Where it is published |
 |---|---|---|
-| Homebrew | `homebrew/lumela.rb` | `Casks/lumela.rb` in the [tw4/homebrew-tap](https://github.com/tw4/homebrew-tap) repository |
+| Homebrew | `homebrew/lumela.rb` | `Casks/lumela.rb` in the [mert-turkoglu/homebrew-tap](https://github.com/mert-turkoglu/homebrew-tap) repository |
 | Scoop | `scoop/lumela.json` | Installable straight from this repository (see the main README) |
 | winget | `winget/<version>/` | Pull request to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) under `manifests/t/tw4/Lumela/<version>/` |
 | AUR | `aur/PKGBUILD` | Not published yet. Want to maintain `lumela-bin` on the AUR? Use this PKGBUILD (`makepkg --printsrcinfo > .SRCINFO`) and open an issue so we can link it. |

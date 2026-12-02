@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   Annotation, applyStyle, bounds, contrastText, defaultControl, emptyHistory, historyReducer, nextStepNumber, normRect,
-  renumberSteps, reorder, stepFontSize, translate,
+  renumberSteps, reorder, stepFontSize, translate, visibleRedact,
 } from "./annotations";
 
 const rect = (id: string): Annotation => ({ id, kind: "shape", shape: "rect", x: 0, y: 0, w: 10, h: 10, color: "#f00", width: 2, filled: false });
@@ -69,6 +69,19 @@ describe("geometry", () => {
     const a: Annotation = { id: "a", kind: "arrow", x1: 0, y1: 0, x2: 10, y2: 0, cx: 5, cy: 2, style: "curved", color: "#000", width: 2 };
     expect(translate(a, 3, 4)).toMatchObject({ x1: 3, y1: 4, x2: 13, y2: 4, cx: 8, cy: 6 });
     expect(bounds(a)).toEqual({ x: 0, y: 0, w: 10, h: 2 });
+  });
+});
+
+describe("redactions at the image edge", () => {
+  const crop = { x: 0, y: 0, w: 100, h: 50 };
+  const red = (x: number, y: number, w: number, h: number) => ({ id: "r", kind: "redact" as const, x, y, w, h, mode: "solid" as const, color: "#000" });
+  it("draws only the part on the screenshot", () => {
+    expect(visibleRedact(red(90, 10, 20, 10), crop)).toEqual({ x: 0, y: 0, w: 10, h: 10 });
+    expect(visibleRedact(red(-5, -5, 20, 20), crop)).toEqual({ x: 5, y: 5, w: 15, h: 15 });
+    expect(visibleRedact(red(10, 10, 20, 20), crop)).toEqual({ x: 0, y: 0, w: 20, h: 20 });
+  });
+  it("keeps the whole box when there is no crop to clip to", () => {
+    expect(visibleRedact(red(90, 10, 20, 10), null)).toEqual({ x: 0, y: 0, w: 20, h: 10 });
   });
 });
 

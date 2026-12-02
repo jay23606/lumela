@@ -132,6 +132,23 @@ function redactCanvas(a: RedactAnn, rc: RenderContext): HTMLCanvasElement {
   return out;
 }
 
+/**
+ * The part of a redaction that lies on the screenshot, relative to the redaction's own corner.
+ * With no crop (nothing to clip against) the whole box is returned.
+ */
+export function visibleRedact(a: RedactAnn, crop: Box | null): Box {
+  if (!crop) return { x: 0, y: 0, w: a.w, h: a.h };
+  const x0 = Math.max(0, a.x), y0 = Math.max(0, a.y);
+  const x1 = Math.min(crop.w, a.x + a.w), y1 = Math.min(crop.h, a.y + a.h);
+  return { x: x0 - a.x, y: y0 - a.y, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
+}
+
+/** True when a redaction runs past the screenshot edge and is drawn cut. */
+export function isCutAtEdge(a: RedactAnn, crop: Box | null): boolean {
+  const v = visibleRedact(a, crop);
+  return v.x !== 0 || v.y !== 0 || v.w !== a.w || v.h !== a.h;
+}
+
 /** Builds the Konva node for one annotation. Shared by the live editor and export. */
 export function buildNode(a: Annotation, rc: RenderContext | null): Konva.Shape {
   const common = { id: a.id, name: "annotation" };
@@ -199,11 +216,18 @@ export function buildNode(a: Annotation, rc: RenderContext | null): Konva.Shape 
         },
       });
     }
-    case "redact":
-      if (a.mode === "solid" || !rc) {
-        return new Konva.Rect({ ...common, x: a.x, y: a.y, width: a.w, height: a.h, fill: a.color });
-      }
-      return new Konva.Image({ ...common, x: a.x, y: a.y, width: a.w, height: a.h, image: redactCanvas(a, rc) });
+    case "redact": {
+      // Only the part on the screenshot is drawn; the stored box keeps its full size.
+      const v = visibleRedact(a, rc?.crop ?? null);
+      const at = { x: a.x + v.x, y: a.y + v.y, width: v.w, height: v.h };
+      if (a.mode === "solid" || !rc) return new Konva.Rect({ ...common, ...at, fill: a.color });
+      const img = redactCanvas(a, rc);
+      const k = img.width / a.w;
+      return new Konva.Image({
+        ...common, ...at, image: img,
+        crop: { x: v.x * k, y: v.y * k, width: v.w * k, height: v.h * k },
+      });
+    }
   }
 }
 

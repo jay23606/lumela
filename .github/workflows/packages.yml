@@ -84,4 +84,4 @@ jobs:
           release-tag: ${{ env.TAG }}
           installers-regex: '_x64-setup\.exe$'
           token: ${{ secrets.WINGET_TOKEN }}
-          fork-user: tw4
+          fork-user: mert-turkoglu

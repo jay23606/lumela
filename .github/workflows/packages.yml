@@ -80,7 +80,7 @@ jobs:
       - uses: vedantmgoyal9/winget-releaser@v2
         if: steps.token.outputs.ok == 'true'
         with:
-          identifier: tw4.Lumela
+          identifier: MertTurkoglu.Lumela
           release-tag: ${{ env.TAG }}
           installers-regex: '_x64-setup\.exe$'
           token: ${{ secrets.WINGET_TOKEN }}

@@ -1,7 +1,7 @@
 import Konva from "konva";
 import { useEffect, useRef } from "react";
 import {
-  Annotation, ArrowAnn, buildNode, defaultControl, isCutAtEdge, newId, nextStepNumber, normRect, populate, RenderContext, translate,
+  Annotation, ArrowAnn, buildNode, defaultControl, newId, nextStepNumber, normRect, populate, RenderContext, translate,
 } from "../lib/annotations";
 import type { Layout } from "../lib/beautify";
 import type { ToolStyle } from "../lib/store";
@@ -202,7 +202,9 @@ export default function AnnotationLayer(props: AnnotationLayerProps) {
 
     const group = populate(layer, annotations.filter((a) => a.id !== editingId), L, rc);
     const byId = new Map(annotations.map((a) => [a.id, a]));
-    const nodes = group.getChildren() as Konva.Shape[];
+    // Redactions live in an image-anchored clip group, so use the annotation nodes
+    // inside those wrappers as well as ordinary top-level annotations.
+    const nodes = group.find(".annotation") as Konva.Shape[];
     const selectedNodes = nodes.filter((n) => selected.includes(n.id()));
 
     // ---- dragging (select tool only); moves the whole selection together
@@ -236,11 +238,9 @@ export default function AnnotationLayer(props: AnnotationLayerProps) {
 
     // ---- resize with the transformer (one undo step per resize)
     ui.destroyChildren();
-    // A redaction cut at the image edge is not resized: its node box is the cut part, so a resize would store that instead.
-    const cut = (a: Annotation | undefined) => a?.kind === "redact" && isCutAtEdge(a, rc?.crop ?? null);
     const transformable = tool === "select" ? selectedNodes.filter((n) => {
       const a = byId.get(n.id());
-      return a?.kind !== "arrow" && !cut(a);
+      return a?.kind !== "arrow";
     }) : [];
     // Text and step markers only scale evenly (font size, circle radius).
     const uniform = transformable.length > 0 && transformable.every((n) => {

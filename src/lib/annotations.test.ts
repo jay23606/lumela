@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import Konva from "konva";
 import {
-  Annotation, applyStyle, bounds, contrastText, defaultControl, emptyHistory, historyReducer, nextStepNumber, normRect,
-  renumberSteps, reorder, stepFontSize, translate, visibleRedact,
+  Annotation, applyStyle, bounds, buildClippedRedaction, contrastText, defaultControl, emptyHistory, historyReducer,
+  nextStepNumber, normRect, renumberSteps, reorder, stepFontSize, translate,
 } from "./annotations";
 
 const rect = (id: string): Annotation => ({ id, kind: "shape", shape: "rect", x: 0, y: 0, w: 10, h: 10, color: "#f00", width: 2, filled: false });
@@ -75,13 +76,28 @@ describe("geometry", () => {
 describe("redactions at the image edge", () => {
   const crop = { x: 0, y: 0, w: 100, h: 50 };
   const red = (x: number, y: number, w: number, h: number) => ({ id: "r", kind: "redact" as const, x, y, w, h, mode: "solid" as const, color: "#000" });
-  it("draws only the part on the screenshot", () => {
-    expect(visibleRedact(red(90, 10, 20, 10), crop)).toEqual({ x: 0, y: 0, w: 10, h: 10 });
-    expect(visibleRedact(red(-5, -5, 20, 20), crop)).toEqual({ x: 5, y: 5, w: 15, h: 15 });
-    expect(visibleRedact(red(10, 10, 20, 20), crop)).toEqual({ x: 0, y: 0, w: 20, h: 20 });
+  const rc = { source: { width: 100, height: 50 } as CanvasImageSource & { width: number; height: number }, crop };
+
+  it("clips the drawing while preserving the full selectable box at the image edge", () => {
+    const clip = buildClippedRedaction(red(90, 10, 20, 10), rc);
+    const annotation = clip.findOne<Konva.Group>(".annotation")!;
+    const node = annotation.getChildren()[0] as Konva.Rect;
+
+    expect(clip.getAttr("clip")).toEqual({ x: 0, y: 0, width: 100, height: 50 });
+    expect(annotation.position()).toEqual({ x: 90, y: 10 });
+    expect(annotation.size()).toEqual({ width: 20, height: 10 });
+    expect(node.position()).toEqual({ x: 0, y: 0 });
+    expect(node.size()).toEqual({ width: 20, height: 10 });
   });
-  it("keeps the whole box when there is no crop to clip to", () => {
-    expect(visibleRedact(red(90, 10, 20, 10), null)).toEqual({ x: 0, y: 0, w: 20, h: 10 });
+
+  it("keeps a redaction's geometry when it is dragged completely outside the image", () => {
+    const clip = buildClippedRedaction(red(120, 60, 20, 10), rc);
+    const annotation = clip.findOne<Konva.Group>(".annotation")!;
+    const node = annotation.getChildren()[0] as Konva.Rect;
+
+    expect(annotation.position()).toEqual({ x: 120, y: 60 });
+    expect(annotation.size()).toEqual({ width: 20, height: 10 });
+    expect(node.size()).toEqual({ width: 20, height: 10 });
   });
 });
 
